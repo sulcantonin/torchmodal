@@ -118,6 +118,26 @@ class TestUpwardDownward:
         assert abs(result["not_p"][0, 0].item() - 0.3) < 0.1
         assert abs(result["not_p"][0, 1].item() - 0.7) < 0.1
 
+    def test_max_iterations_zero_returns_copy(self):
+        """Zero iterations should return a copy of the bounds, not crash."""
+        graph = FormulaGraph()
+        graph.add_atomic("p")
+        graph.add_atomic("q")
+        graph.add_conjunction("p_and_q", "p", "q")
+
+        bounds = {
+            "p": torch.tensor([[0.8, 1.0], [0.3, 0.5]]),
+            "q": torch.tensor([[0.7, 0.9], [0.6, 0.8]]),
+            "p_and_q": torch.tensor([[0.0, 1.0], [0.0, 1.0]]),
+        }
+
+        A = torch.eye(2)
+        result = upward_downward(graph, bounds, A, max_iterations=0)
+
+        assert result is not bounds
+        for name, value in bounds.items():
+            assert torch.equal(result[name], value)
+
 
 @pytest.mark.filterwarnings("ignore::RuntimeWarning")
 class TestInferenceGradientFlow:

@@ -20,6 +20,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   no longer tracked. The README's CI and Codecov badges went with them, and
   `SUPPORT.md` links to a plain new-issue page.
 
+### Fixed
+
+- `upward_downward(..., max_iterations=0)` returns a copy of `bounds` unchanged
+  instead of raising `UnboundLocalError` on `max_change`.
+
 ## [0.9.0] — 2026-10-09
 
 An audit release. A line-by-line review of the package found a handful of

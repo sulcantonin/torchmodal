@@ -277,7 +277,8 @@ def upward_downward(
         bounds: Dict mapping formula names to initial bounds ``(|W|, 2)``.
         accessibility: Accessibility matrix ``(|W|, |W|)`` in [0, 1].
         tau: Temperature for modal operators. Default 0.1.
-        max_iterations: Maximum inference iterations. Default 10.
+        max_iterations: Maximum inference iterations. Default 10. ``0``
+            returns a copy of ``bounds`` unchanged.
         convergence_threshold: Stop if max bound change < threshold.
         top_k: Passed to :func:`torchmodal.functional.necessity` /
             :func:`~torchmodal.functional.possibility` in the upward pass:
@@ -296,6 +297,9 @@ def upward_downward(
     # Shallow copy: entries are replaced, never written in place, so this is
     # enough to leave the caller's dict untouched.
     bounds = dict(bounds)
+    # With max_iterations=0 the loop body never runs, so initialise the
+    # progress tracker here; 0.0 means "nothing changed", not "not converged".
+    max_change = 0.0
 
     for iteration in range(max_iterations):
         max_change = 0.0
