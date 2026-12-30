@@ -409,7 +409,7 @@ class AttentionAccessibility(nn.Module):
     Args:
         input_dim: Dimension of per-world feature vectors. Must be
             divisible by ``num_heads``.
-        num_heads: Number of attention heads; the per-head scores are
+        num_heads: Positive number of attention heads. The per-head scores are
             averaged. Default 4.
         reflexive: Enforce self-accessibility. Default ``True``.
         init_bias: Constant added to every score before the sigmoid, so the
@@ -442,6 +442,8 @@ class AttentionAccessibility(nn.Module):
         init_bias: float = 0.0,
     ) -> None:
         super().__init__()
+        if num_heads <= 0:
+            raise ValueError(f"num_heads must be positive, got {num_heads}")
         if input_dim % num_heads != 0:
             raise ValueError(
                 f"input_dim ({input_dim}) must be divisible by num_heads "
