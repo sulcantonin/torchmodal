@@ -77,6 +77,11 @@ class TestAccessibility:
         A = access(features)
         assert A.shape == (10, 10)
 
+    @pytest.mark.parametrize("num_heads", [0, -2])
+    def test_attention_rejects_nonpositive_heads(self, num_heads: int) -> None:
+        with pytest.raises(ValueError, match="num_heads must be positive"):
+            nn.AttentionAccessibility(input_dim=8, num_heads=num_heads)
+
     def test_attention(self):
         access = nn.AttentionAccessibility(input_dim=64, num_heads=4)
         features = torch.randn(7, 64)
